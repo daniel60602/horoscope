@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#413B5B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="柳絮八字">
+  <meta name="description" content="柳絮命理顧問 — 沒有八字看不出的問題。師資介紹、免費八字排盤軟體與聯絡方式。">
+  <title>柳絮命理顧問 — 沒有八字看不出的問題</title>
+  <link rel="icon" type="image/png" href="./assets/teacher-liuxu.png">
+  <link rel="apple-touch-icon" href="./assets/teacher-liuxu.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css?v=5">
+</head>
+<body>
+  <!-- 最上方深紫藍品牌細條 -->
+  <div class="top-accent-bar">
+    <div class="container top-accent-inner">
+      <span>柳絮命理顧問</span>
+      <span>沒有八字看不出的問題</span>
+    </div>
+  </div>
+
+  <!-- 1. 最上面的品牌 & 2. 會動的 Logo -->
+  <header class="site-header" id="top">
+    <div class="container brand-row">
+      <div class="brand-left">
+        <a href="#top" class="animated-logo-wrap" aria-label="柳絮命理顧問會動的 Logo">
+          <img src="./assets/logo-animated.gif" alt="柳絮命理顧問動畫 Logo" class="animated-logo">
+        </a>
+        <a href="#top" class="brand-title-wrap" aria-label="柳絮命理顧問">
+          <img src="./assets/title.png" alt="柳絮命理顧問 — 沒有八字看不出的問題" class="brand-title-img">
+        </a>
+      </div>
+
+      <div class="brand-right">
+        <div class="brand-slogan">
+          讓你的人生，走對方向<br>
+          在對的時間，
+          <span class="slogan-highlight">
+            做對的事
+            <svg class="slogan-underline-svg" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true">
+              <path class="slogan-underline-path" d="M4,10 Q90,2 176,9" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 簡潔導覽列 -->
+  <nav class="site-nav" aria-label="主導覽">
+    <div class="container site-nav-inner">
+      <a href="#teachers" class="site-nav-link">師資介紹</a>
+      <a href="#bazi-tool" class="site-nav-link" id="navGoBazi">免費八字排盤</a>
+      <a href="#contact" class="site-nav-link">聯絡我們</a>
+    </div>
+  </nav>
+
+  <!-- 3. 師資介紹 -->
+  <section class="section-block" id="teachers">
+    <div class="container">
+      <h2 class="section-heading">師資介紹</h2>
+
+      <div class="teachers-grid">
+        <article class="teacher-card">
+          <div class="teacher-head">
+            <img src="./assets/teacher-liuxu.png" alt="柳絮老師" class="teacher-avatar contain">
+            <div>
+              <div class="teacher-name">柳絮</div>
+              <div class="teacher-role">老師</div>
+            </div>
+          </div>
+          <p class="teacher-bio">
+            柳絮老師擅長用八字來解析現在、過去以及未來所發生的事，並以超強的同理心理解對方的感受，再以自身經歷來指引你走向正確的道路！
+          </p>
+        </article>
+
+        <article class="teacher-card">
+          <div class="teacher-head">
+            <img src="./assets/teacher-cailing.jpg" alt="采伶老師" class="teacher-avatar">
+            <div>
+              <div class="teacher-name">采伶</div>
+              <div class="teacher-role">老師</div>
+            </div>
+          </div>
+          <p class="teacher-bio">
+            采伶老師深信每個人都有無限的潛能，擅長透過八字命理幫助論命者找到生活中的平衡與個人在生命中的轉化過程，無論是面對壓力、焦慮還是人生的困惑，都會協助論命者走向更清晰的方向。
+          </p>
+        </article>
+      </div>
+
+      <div class="teachers-footer">
+        <button type="button" class="purple-detail-btn" id="btnTeacherDetails">詳細介紹</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 免費八字排盤軟體 -->
+  <section class="section-block tinted" id="bazi-tool">
+    <div class="container">
+      <h2 class="section-heading">免費八字排盤</h2>
+
+      <div class="bazi-app-shell">
+        <!-- 分頁切換列（輸入 / 命盤） -->
+        <div class="bazi-tabs-bar" role="tablist">
+          <button type="button" class="bazi-tab-btn nav-item active" data-tab="form" role="tab">
+            <span>生辰輸入</span>
+          </button>
+          <button type="button" class="bazi-tab-btn nav-item" data-tab="result" role="tab">
+            <span>八字命盤</span>
+          </button>
+        </div>
+
+        <!-- 分頁 1：生辰輸入表單 -->
+        <div id="view-form" class="tab-view active">
+          <form id="birthdayForm" class="card">
+            <div class="card-header-row">
+              <h3 class="card-title">基本資料與國曆生辰</h3>
+              <button type="button" id="btnQuickNow" class="quick-now-btn">填入現在時間</button>
+            </div>
+
+            <div class="form-field">
+              <label for="_Name" class="field-label">姓 名（選填）</label>
+              <div class="input-with-clear">
+                <input id="_Name" name="_Name" type="text" maxlength="20" placeholder="請輸入姓名（未填預設為「無名」）" class="text-input" autocomplete="off">
+                <button type="button" id="btnClearName" class="clear-input-btn" title="清除姓名">✕</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">性 別</span>
+              <div class="gender-segment">
+                <label class="gender-option">
+                  <input type="radio" name="_isMale" value="1" checked>
+                  <span class="gender-pill">男</span>
+                </label>
+                <label class="gender-option">
+                  <input type="radio" name="_isMale" value="0">
+                  <span class="gender-pill">女</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="_bYear" class="field-label">出生年份（國曆）</label>
+              <select id="_bYear" name="_bYear" class="select-input"></select>
+            </div>
+
+            <div class="form-field">
+              <div class="date-row-2">
+                <div>
+                  <label for="_bMonth" class="field-label">出生月份</label>
+                  <select id="_bMonth" name="_bMonth" class="select-input"></select>
+                </div>
+                <div>
+                  <label for="_bDay" class="field-label">出生日期</label>
+                  <select id="_bDay" name="_bDay" class="select-input"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="_bHour" class="field-label">出生時辰（24 小時制）</label>
+              <select id="_bHour" name="_bHour" class="select-input">
+                <option value="0">0~1 時（早子時）</option>
+                <option value="1">1~2 時（丑時）</option>
+                <option value="2">2~3 時（丑時）</option>
+                <option value="3">3~4 時（寅時）</option>
+                <option value="4">4~5 時（寅時）</option>
+                <option value="5">5~6 時（卯時）</option>
+                <option value="6">6~7 時（卯時）</option>
+                <option value="7">7~8 時（辰時）</option>
+                <option value="8">8~9 時（辰時）</option>
+                <option value="9">9~10 時（巳時）</option>
+                <option value="10">10~11 時（巳時）</option>
+                <option value="11">11~12 時（午時）</option>
+                <option value="12" selected>12~13 時（午時）</option>
+                <option value="13">13~14 時（未時）</option>
+                <option value="14">14~15 時（未時）</option>
+                <option value="15">15~16 時（申時）</option>
+                <option value="16">16~17 時（申時）</option>
+                <option value="17">17~18 時（酉時）</option>
+                <option value="18">18~19 時（酉時）</option>
+                <option value="19">19~20 時（戌時）</option>
+                <option value="20">20~21 時（戌時）</option>
+                <option value="21">21~22 時（亥時）</option>
+                <option value="22">22~23 時（亥時）</option>
+                <option value="23">23~24 時（夜子時，換次日柱）</option>
+                <option value="-1">待確認（不排時柱）</option>
+              </select>
+            </div>
+
+            <button type="submit" class="submit-btn">開始排盤</button>
+          </form>
+
+          <div class="tips-box">
+            <strong>使用小提示：</strong>本排盤軟體內建 1914～2070 年精確台灣農曆與 24 節氣資料庫，支援冬至換年柱、立春換月柱與夜子時換日柱，免連線即可瞬間排盤，並可一鍵下載「評析表 (.docx)」或「命盤截圖分享/下載」。
+          </div>
+        </div>
+
+        <!-- 分頁 2：八字命盤結果 -->
+        <div id="view-result" class="tab-view">
+          <div id="resultContainer">
+            <div class="empty-state">
+              <div style="font-weight:700;font-size:16px;color:#374151;margin-bottom:4px;">尚未排出命盤</div>
+              <div style="font-size:13px;">請先在「生辰輸入」填寫資料並點擊「開始排盤」</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 聯絡我們 -->
+  <section class="section-block" id="contact">
+    <div class="container">
+      <h2 class="section-heading">聯絡我們</h2>
+
+      <div class="contact-card">
+        <div class="contact-brand">柳絮命理顧問</div>
+        <div class="contact-item">
+          <span class="contact-label">粉絲專頁：</span>
+          <a href="https://www.facebook.com/good94168/" target="_blank" rel="noopener noreferrer" class="contact-fb-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/>
+            </svg>
+            <span>柳絮命理顧問 Facebook 粉絲專頁</span>
+          </a>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">臉書私訊：</span>
+          <a href="https://m.me/good94168" target="_blank" rel="noopener noreferrer" class="contact-messenger-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm1.07 13.06l-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z"/>
+            </svg>
+            <span>立即私訊（Messenger）</span>
+          </a>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">柳絮老師Line群：</span>
+          <a href="https://line.me/R/ti/p/@aai5069c" target="_blank" rel="noopener noreferrer" class="contact-line-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+            </svg>
+            <span>加入柳絮老師 Line 群</span>
+          </a>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">采伶老師Line群：</span>
+          <a href="https://line.me/ti/g2/nzgcceElyIgvNbc83Cwo5QD85pP02PBh2v-qig?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="contact-line-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+            </svg>
+            <span>加入采伶老師 Line 群</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer class="site-footer">
+    © 柳絮命理顧問 All Rights Reserved
+  </footer>
+
+  <!-- Modal：師資詳細介紹 -->
+  <div id="teacherDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="teacherModalTitle" class="modal-title">師資詳細介紹</h3>
+        <button type="button" id="closeTeacherModal" class="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="teacher-modal-block">
+          <div class="teacher-head">
+            <img src="./assets/teacher-liuxu.png" alt="柳絮老師" class="teacher-avatar contain">
+            <div>
+              <div class="teacher-name">柳絮老師</div>
+              <div class="teacher-role">團隊創始人・指引型導師</div>
+            </div>
+          </div>
+          <p style="margin:0 0 10px;">
+            退休前在金融界擔任主管一職，年輕時在因緣際會下接觸了八字，從而相信玄學的力量，深入其中將近四十年。
+          </p>
+          <p style="margin:0;">
+            柳絮老師擅長用八字來解析現在、過去以及未來所發生的事，並以超強的同理心理解對方的感受，再以自身經歷來指引你走向正確的道路，是所有粉絲一致推薦的智者，也是團隊眼中的佛系導師。老師希望透過古人流傳千年的智慧，結合現代時勢幫助他人了解自己，在有利的時空好好發光發熱，在不利的時空勇敢面對挫折；同時熱衷公益，期盼團隊成員都能培養同理、包容、慈悲的心，讓世界更加溫暖。
+          </p>
+        </div>
+
+        <div class="teacher-modal-block">
+          <div class="teacher-head">
+            <img src="./assets/teacher-cailing.jpg" alt="采伶老師" class="teacher-avatar">
+            <div>
+              <div class="teacher-name">采伶老師</div>
+              <div class="teacher-role">心靈與八字命理導師</div>
+            </div>
+          </div>
+          <p style="margin:0 0 10px;">
+            采伶老師，一位專注於幫助人們尋找內在平靜與自我成長的心靈導師。透過多年深入的學習和實踐，領悟到真正的幸福來自於認識真實的自己。
+          </p>
+          <p style="margin:0;">
+            深信每個人都有無限的潛能，擅長透過八字命理幫助論命者找到生活中的平衡與個人在生命中的轉化過程，無論是面對壓力、焦慮還是人生的困惑，都會協助論命者走向更清晰的方向。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：命盤高清長圖預覽與分享 -->
+  <div id="imageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="imageModalTitle" class="modal-title">命盤截圖分享/下載</h3>
+        <button type="button" id="closeImageModal" class="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-img-wrap">
+          <img id="previewChartImg" alt="八字命盤高清預覽圖">
+        </div>
+        <p style="text-align:center;font-size:12px;color:#6B7280;margin:10px 0 0;">
+          手機上可點擊下方「分享圖片」直接傳至 LINE，或長按上方圖片儲存至相簿
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnModalShareImg" class="submit-btn" style="height:44px;font-size:15px;flex:1;">
+          分享圖片 (LINE)
+        </button>
+        <button type="button" id="btnModalDownloadImg" class="submit-btn" style="height:44px;font-size:15px;flex:1;background:#5B5D7F;">
+          下載圖片 (.png)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- 載入純前端資料與核心模組 -->
+  <script src="./js/jieqi-data.js?v=4"></script>
+  <script src="./js/bazi-engine.js?v=4"></script>
+  <script src="./js/docx-template-data.js?v=4"></script>
+  <script src="./js/docx-export.js?v=4"></script>
+  <script src="./js/chart-image.js?v=4"></script>
+  <script src="./js/app.js?v=6"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

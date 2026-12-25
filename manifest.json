@@ -1,0 +1,22 @@
+{
+  "name": "柳絮命理顧問 — 八字排盤",
+  "short_name": "柳絮八字",
+  "description": "柳絮命理顧問官方靜態網站與免費八字排盤軟體（免伺服器、支援離線與 Word 評析表匯出）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#413B5B",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/teacher-liuxu.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/teacher-liuxu.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
