@@ -134,7 +134,7 @@
 
     ctx.textAlign = 'right';
     ctx.font = `bold 16px ${FONT_FAMILY}`;
-    ctx.fillText(`姓名：${data.Name}（${genderText}）`, x0 + innerW - 14, y + 18);
+    ctx.fillText(`姓名：${data.Name}（${genderText}）`, x0 + innerW - 14, y + 18, innerW - 145);
 
     drawLine(ctx, x0, y + 34, x0 + innerW, y + 34, COLORS.border, 1);
 
@@ -450,7 +450,10 @@
       ctx.fillStyle = isNowYear ? COLORS.highlightBorder : COLORS.textPurple;
       ctx.font = `bold 14px ${FONT_FAMILY}`;
       ctx.fillText(String(ln.Age), cx + col9W / 2, y + liunianAgeH / 2);
-      if (colIdxFromLeft > 0) drawLine(ctx, cx, y, cx, y + liunianAgeH + liunianGanZhiH);
+    }
+    for (let col = 1; col < 9; col++) {
+      const cx = x0 + col * col9W;
+      drawLine(ctx, cx, y, cx, y + liunianAgeH + liunianGanZhiH);
     }
     drawLine(ctx, rightLabelX, y, rightLabelX, y + liunianAgeH + liunianGanZhiH);
     y += liunianAgeH;
@@ -485,8 +488,14 @@
   }
 
   function canvasToBlob(canvas) {
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => resolve(blob), 'image/png', 1.0);
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error('無法產生命盤圖片檔'));
+        }
+      }, 'image/png', 1.0);
     });
   }
 
@@ -495,10 +504,7 @@
     return `柳絮八字命盤-${safeName}_${data.date.Year}${String(data.date.Month).padStart(2, '0')}${String(data.date.Day).padStart(2, '0')}.png`;
   }
 
-  async function downloadChartImage(data) {
-    const canvas = renderHoroscopeCanvas(data);
-    const blob = await canvasToBlob(canvas);
-    const fileName = getImageFileName(data);
+  function triggerBlobDownload(blob, fileName) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -509,6 +515,13 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 1000);
+  }
+
+  async function downloadChartImage(data) {
+    const canvas = renderHoroscopeCanvas(data);
+    const blob = await canvasToBlob(canvas);
+    const fileName = getImageFileName(data);
+    triggerBlobDownload(blob, fileName);
     return { fileName, dataUrl: canvas.toDataURL('image/png') };
   }
 
@@ -516,19 +529,27 @@
     const canvas = renderHoroscopeCanvas(data);
     const blob = await canvasToBlob(canvas);
     const fileName = getImageFileName(data);
-    const file = new File([blob], fileName, { type: 'image/png' });
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        title: `柳絮命理顧問 — ${data.Name} 八字命盤`,
-        text: `${data.Name}（${data.Gender === 'M' ? '男' : '女'}）西元${data.date.Year}年${data.date.Month}月${data.date.Day}日 八字命盤`,
-        files: [file]
-      });
-      return { shared: true, fileName };
+    if (typeof File !== 'undefined' && navigator.canShare && navigator.share) {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `柳絮命理顧問 — ${data.Name} 八字命盤`,
+            text: `${data.Name}（${data.Gender === 'M' ? '男' : '女'}）西元${data.date.Year}年${data.date.Month}月${data.date.Day}日 八字命盤`,
+            files: [file]
+          });
+          return { shared: true, fileName };
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw err;
+          }
+          // 若原生分享受瀏覽器限制失敗，改以已產生的 blob 直接觸發下載
+        }
+      }
     }
-    // 若桌機或不支援原生檔案分享，自動改為下載並開啟預覽
-    await downloadChartImage(data);
-    return { shared: false, downloaded: true, fileName, dataUrl: canvas.toDataURL('image/png') };
+    triggerBlobDownload(blob, fileName);
+    return { shared: false, downloaded: true, fileName };
   }
 
   root.BaziImageExporter = {

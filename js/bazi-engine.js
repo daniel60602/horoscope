@@ -153,7 +153,7 @@
   };
 
   const __WenChang = ["甲巳", "乙午", "丙申", "丁酉", "戊申", "己酉", "庚亥", "辛子", "壬寅", "癸卯"];
-  const __TianYi = ["寅丑", "卯寅", "辰卯", "巳辰", "午巳", "未午", "申未", "酉申", "戌酉", "亥戌"];
+  const __TianYi = ["寅丑", "卯寅", "辰卯", "巳辰", "午巳", "未午", "申未", "酉申", "戌酉", "亥戌", "子亥", "丑子"];
 
   const __TianGanShiShen = {
     "甲癸": "正印", "乙壬": "正印", "丙乙": "正印", "丁甲": "正印", "戊丁": "正印", "己丙": "正印", "庚己": "正印", "辛戊": "正印", "壬辛": "正印", "癸庚": "正印",
@@ -219,8 +219,24 @@
     return days[month];
   }
 
-  // Matches C# DateTimeOffset.FromUnixTimeMilliseconds(timeStamp).UtcDateTime
+  // 優先使用內建精確節氣資料庫的冬至時間（台灣時間 UTC+8），超出範圍才退回近似公式
   function getWinterSolstice(yyyy) {
+    const rawYear = root.BAZI_JIEQI_DATA && root.BAZI_JIEQI_DATA[String(yyyy)];
+    const rawWs = rawYear && rawYear['冬至'];
+    if (rawWs) {
+      const m = rawWs.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+      if (m) {
+        const ms = Date.UTC(
+          parseInt(m[1], 10),
+          parseInt(m[2], 10) - 1,
+          parseInt(m[3], 10),
+          parseInt(m[4], 10),
+          parseInt(m[5], 10),
+          m[6] !== undefined ? parseInt(m[6], 10) : 0
+        );
+        return { ms, iso: rawWs };
+      }
+    }
     const timeStamp = Math.trunc((31556925974.7 * (yyyy - 1900) + sTermInfo[23] * 60000) - 2208549300000);
     const iso = new Date(timeStamp).toISOString().replace(/\.000Z$/, 'Z').replace(/(\.\d*?[1-9])0+Z$/, '$1Z');
     return { ms: timeStamp, iso: iso };
@@ -280,7 +296,7 @@
       this._calcLunisolar();
 
       const wsPrev = getWinterSolstice(this.LunisolarYear + 1911);
-      this.IsAfterWinterSolstice = this._ms > wsPrev.ms;
+      this.IsAfterWinterSolstice = this._ms >= wsPrev.ms;
 
       const wsPrevYear = getWinterSolstice(this.LunisolarYear + 1910);
       const wsNextYear = getWinterSolstice(this.LunisolarYear + 1911);
@@ -775,7 +791,7 @@
       const totalHours = useNext
         ? (x._ms - date._ms) / 3600000
         : (date._ms - x._ms) / 3600000;
-      if (totalHours > 0) {
+      if (useNext ? totalHours > 0 : totalHours >= 0) {
         diffs.push(totalHours);
       }
     }
@@ -829,10 +845,11 @@
     let tg = __TianGan.indexOf(bazi.YearStems);
     let nz = __NianZhi.indexOf(bazi.YearBranches);
 
-    const start = age - 4;
-    const end = age + 4;
+    // 固定輸出 9 筆流年（當 age <= 4 時從 1 歲／出生年起排 9 年，避免漏掉 1 歲或不足 9 欄跑版）
+    const start = Math.max(0, age - 4);
+    const end = start + 8;
     const ret = [];
-    if (start < 0) {
+    if (start === 0) {
       ret.push({
         Year: date.Year,
         Age: 1,
@@ -944,8 +961,8 @@
       __bazi.UseNextYear = true;
     }
 
-    // 子時換日柱 (23時以後)
-    if (date.Hour >= 23) {
+    // 子時換日柱 (23時以後，時辰待確認時不換日柱)
+    if (!HourNotSure && date.Hour >= 23) {
       serial = getRiGan(date.Year, date.Month, date.Day + 1);
       riGan = __JiaZi[serial];
       riGanIndex = __TianGan.indexOf(riGan.substring(0, 1));
@@ -1042,6 +1059,7 @@
 
     const counts = { Yin: 0, Yang: 0, Zheng: 0, Sheng: 0, Ku: 0 };
     for (const s of stems) {
+      if (!s) continue;
       if (yangList.includes(s)) {
         counts.Yang++;
       } else {
@@ -1049,6 +1067,7 @@
       }
     }
     for (const b of branches) {
+      if (!b) continue;
       if (zhengList.includes(b)) {
         counts.Zheng++;
       } else if (shengList.includes(b)) {

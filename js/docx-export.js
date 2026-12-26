@@ -17,7 +17,7 @@
 
   const hourMap = [
     '早子', '丑', '丑', '寅', '寅', '卯', '卯', '辰', '辰', '巳', '巳', '午',
-    '午', '未', '未', '申', '申', '酉', '酉', '戌', '戌', '亥', '亥', '晚子'
+    '午', '未', '未', '申', '申', '酉', '酉', '戌', '戌', '亥', '亥', '夜子'
   ];
 
   function escapeXml(str) {
@@ -30,8 +30,12 @@
       .replace(/'/g, '&apos;');
   }
 
-  function replaceAllLiteral(str, search, replacement) {
-    return str.split(search).join(replacement === undefined || replacement === null ? '' : String(replacement));
+  function buildStemBranchWithWuxing(ch, isRed) {
+    const wx = WuXing[ch] || '';
+    if (!wx) return escapeXml(ch || '');
+    const colorTag = isRed ? '<w:color w:val="FF0000"/>' : '';
+    // 先結束原 <w:t></w:r>，再開啟同層級的五行小字 <w:r>，避免在 <w:t> 內巢狀 <w:r> 違反 OOXML 規範
+    return `${escapeXml(ch)}</w:t></w:r><w:r w:rsidR="00603566" w:rsidRPr="00603566"><w:rPr><w:rFonts w:ascii="標楷體" w:eastAsia="標楷體" w:hAnsi="標楷體" w:hint="eastAsia"/>${colorTag}<w:sz w:val="16"/><w:szCs w:val="2"/></w:rPr><w:t>${wx}`;
   }
 
   /**
@@ -75,7 +79,7 @@
       return s ? (WuXing[s] || '') : '';
     };
 
-    const tokenPairs = [
+    const tokenMap = new Map([
       ['{name}', escapeXml(ret.Name)],
       ['{gender}', 'M' === ret.Gender ? '男' : '女'],
       ['{merrage}', ''],
@@ -143,18 +147,18 @@
       ['{ssam}', ShenShaAll.Month.join('</w:t><w:br/><w:t>')],
       ['{ssad}', ShenShaAll.Date.join('</w:t><w:br/><w:t>')],
       ['{ssah}', ShenShaAll.Hour.join('</w:t><w:br/><w:t>')],
-      ['{met}', ret.me.Me.Value],
+      ['{met}', String(ret.me.Me.Value)],
       ['{me1}', WuXingMap[ret.me.Me.Items[0].Wuxing]],
       ['{me2}', WuXingMap[ret.me.Me.Items[1].Wuxing]],
-      ['{mv1}', ret.me.Me.Items[0].Value],
-      ['{mv2}', ret.me.Me.Items[1].Value],
-      ['{nmet}', ret.me.NotMe.Value],
+      ['{mv1}', String(ret.me.Me.Items[0].Value)],
+      ['{mv2}', String(ret.me.Me.Items[1].Value)],
+      ['{nmet}', String(ret.me.NotMe.Value)],
       ['{ne1}', WuXingMap[ret.me.NotMe.Items[0].Wuxing]],
       ['{ne2}', WuXingMap[ret.me.NotMe.Items[1].Wuxing]],
       ['{ne3}', WuXingMap[ret.me.NotMe.Items[2].Wuxing]],
-      ['{nv1}', ret.me.NotMe.Items[0].Value],
-      ['{nv2}', ret.me.NotMe.Items[1].Value],
-      ['{nv3}', ret.me.NotMe.Items[2].Value],
+      ['{nv1}', String(ret.me.NotMe.Items[0].Value)],
+      ['{nv2}', String(ret.me.NotMe.Items[1].Value)],
+      ['{nv3}', String(ret.me.NotMe.Items[2].Value)],
       ['{驛馬}', ret.ssmap['驛馬'] || ''],
       ['{咸池}', ret.ssmap['咸池'] || ''],
       ['{將星}', ret.ssmap['將星'] || ''],
@@ -169,32 +173,27 @@
       ['{寡宿}', ret.ssmap['寡宿'] || ''],
       ['{天羅}', ret.ssmap['天羅'] || ''],
       ['{地網}', ret.ssmap['地網'] || '']
-    ];
+    ]);
 
-    for (const [token, val] of tokenPairs) {
-      doc = replaceAllLiteral(doc, token, val);
-    }
-
-    const sPrefix = '<w:r w:rsidR="00603566" w:rsidRPr="00603566"><w:rPr><w:rFonts w:ascii="標楷體" w:eastAsia="標楷體" w:hAnsi="標楷體" w:hint="eastAsia"/>'
-      + '<w:sz w:val="16"/><w:szCs w:val="2"/></w:rPr><w:t>';
-    const sSuffix = '</w:t></w:r>';
-
-    // 大運 (dayun)
+    // 大運 (dayun)：先對當前大運標紅（容許範本 XML 換行與縮排），並修正邊界條件為 diff < 10
+    const currentAge = ret.NowYear - ret.date.Year + 1;
     for (let i = 0; i < 9; i++) {
       const d = ret.DaYun[i];
-      const diff = (ret.NowYear - ret.date.Year + 1) - d.Age;
-      if (diff >= 0 && diff <= 10) {
-        doc = replaceAllLiteral(doc, `</w:rPr><w:t>{da${i}}`, `<w:color w:val="FF0000"/></w:rPr><w:t>{da${i}}`);
-        doc = replaceAllLiteral(doc, `</w:rPr><w:lastRenderedPageBreak/><w:t>{ds${i}}`, `<w:color w:val="FF0000"/></w:rPr><w:lastRenderedPageBreak/><w:t>{ds${i}}`);
-        doc = replaceAllLiteral(doc, `</w:rPr><w:lastRenderedPageBreak/><w:t>{db${i}}`, `<w:color w:val="FF0000"/></w:rPr><w:lastRenderedPageBreak/><w:t>{db${i}}`);
+      const diff = currentAge - d.Age;
+      const isCurrent = (diff >= 0 && diff < 10);
+      if (isCurrent) {
+        doc = doc.replace(
+          new RegExp(`(</w:rPr>\\s*(?:<w:lastRenderedPageBreak/>\\s*)?<w:t>\\{(?:da|ds|db)${i}\\})`, 'g'),
+          '<w:color w:val="FF0000"/>$1'
+        );
       }
-      doc = replaceAllLiteral(doc, `{da${i}}`, d.Age);
-      doc = replaceAllLiteral(doc, `{ds${i}}`, `${d.YearStems}${sPrefix}${WuXing[d.YearStems] || ''}${sSuffix}`);
-      doc = replaceAllLiteral(doc, `{db${i}}`, `${d.YearBranches}${sPrefix}${WuXing[d.YearBranches] || ''}${sSuffix}`);
+      tokenMap.set(`{da${i}}`, String(d.Age));
+      tokenMap.set(`{ds${i}}`, buildStemBranchWithWuxing(d.YearStems, isCurrent));
+      tokenMap.set(`{db${i}}`, buildStemBranchWithWuxing(d.YearBranches, isCurrent));
     }
 
-    // 流年 (liunian)
-    let start = 0;
+    // 流年 (liunian)：精確尋找今年位置；未滿 3 年或未來出生年時清除孤立的「歲」「年」字樣
+    let start = -1;
     const LiuNian = ret.LiuNian || [];
     for (let i = 0; i < LiuNian.length; i++) {
       if (LiuNian[i].Year === ret.NowYear) {
@@ -204,20 +203,34 @@
     }
 
     for (let i = 0; i < 3; i++) {
-      const idx = start - i;
+      const slot = i + 1;
+      const idx = start >= 0 ? (start - i) : -1;
       if (idx >= 0 && LiuNian[idx]) {
         const ln = LiuNian[idx];
-        doc = replaceAllLiteral(doc, `{la${i + 1}}`, ln.Age);
-        doc = replaceAllLiteral(doc, `{ly${i + 1}}`, ln.Year);
-        doc = replaceAllLiteral(doc, `{ls${i + 1}}`, `${ln.YearStems}${sPrefix}${WuXing[ln.YearStems] || ''}${sSuffix}`);
-        doc = replaceAllLiteral(doc, `{lb${i + 1}}`, `${ln.YearBranches}${sPrefix}${WuXing[ln.YearBranches] || ''}${sSuffix}`);
+        const isRed = (slot === 1); // 範本第 1 欄（今年流年）為紅字
+        tokenMap.set(`{la${slot}}`, String(ln.Age));
+        tokenMap.set(`{ly${slot}}`, String(ln.Year));
+        tokenMap.set(`{ls${slot}}`, buildStemBranchWithWuxing(ln.YearStems, isRed));
+        tokenMap.set(`{lb${slot}}`, buildStemBranchWithWuxing(ln.YearBranches, isRed));
       } else {
-        doc = replaceAllLiteral(doc, `{la${i + 1}}`, '');
-        doc = replaceAllLiteral(doc, `{ly${i + 1}}`, '');
-        doc = replaceAllLiteral(doc, `{ls${i + 1}}`, '');
-        doc = replaceAllLiteral(doc, `{lb${i + 1}}`, '');
+        tokenMap.set(`{la${slot}}`, '');
+        tokenMap.set(`{ly${slot}}`, '');
+        tokenMap.set(`{ls${slot}}`, '');
+        tokenMap.set(`{lb${slot}}`, '');
+        // 清除該空流年欄後方孤立的「歲」與「年」
+        doc = doc.replace(
+          new RegExp(`(<w:t>\\{la${slot}\\}</w:t>\\s*</w:r>\\s*<w:r\\b[^>]*>\\s*<w:rPr>[\\s\\S]*?</w:rPr>\\s*<w:t>)歲(</w:t>)`),
+          '$1$2'
+        );
+        doc = doc.replace(
+          new RegExp(`(<w:t>\\{lb${slot}\\}</w:t>\\s*</w:r>\\s*</w:p>\\s*<w:p\\b[\\s\\S]*?<w:t>)年(</w:t>)`),
+          '$1$2'
+        );
       }
     }
+
+    // 單次掃描取代所有佔位符，防止使用者姓名內含 {gender} 等字串時被二次取代
+    doc = doc.replace(/\{[^{}<>]+\}/g, (match) => (tokenMap.has(match) ? tokenMap.get(match) : match));
 
     return doc;
   }

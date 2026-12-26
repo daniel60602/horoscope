@@ -34,7 +34,11 @@
       el.classList.toggle('active', el.id === `view-${tabName}`);
     });
     document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tabName);
+      const isActive = btn.dataset.tab === tabName;
+      btn.classList.toggle('active', isActive);
+      if (btn.getAttribute('role') === 'tab') {
+        btn.setAttribute('aria-selected', String(isActive));
+      }
     });
     if (shouldScroll) {
       const toolSection = document.getElementById('bazi-tool');
@@ -42,7 +46,7 @@
         toolSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
-    if (tabName === 'records') {
+    if (tabName === 'records' && document.getElementById('recordsListContainer')) {
       renderRecordsList();
     }
   }
@@ -251,13 +255,18 @@
       return `<div class="yun-ganzhi${isCurrent ? ' yun-active' : ''}"><span>${escapeHtml(d.YearStems)}</span><span>${escapeHtml(d.YearBranches)}</span></div>`;
     }).join('');
 
-    const liuNianReversed = [...data.LiuNian].reverse();
-    const liuNianAgeCells = liuNianReversed.map(y => {
+    const liuNianSlice = (data.LiuNian || []).slice(0, 9);
+    const liuNianPadCount = Math.max(0, 9 - liuNianSlice.length);
+    const liuNianReversed = [...liuNianSlice].reverse();
+    const liuNianAgePad = '<div class="yun-age"></div>'.repeat(liuNianPadCount);
+    const liuNianGanZhiPad = '<div class="yun-ganzhi"></div>'.repeat(liuNianPadCount);
+
+    const liuNianAgeCells = liuNianAgePad + liuNianReversed.map(y => {
       const isNow = (y.Year === data.NowYear);
       return `<div class="yun-age${isNow ? ' yun-active' : ''}">${y.Age}</div>`;
     }).join('');
 
-    const liuNianGanZhiCells = liuNianReversed.map(y => {
+    const liuNianGanZhiCells = liuNianGanZhiPad + liuNianReversed.map(y => {
       const isNow = (y.Year === data.NowYear);
       return `<div class="yun-ganzhi${isNow ? ' yun-active' : ''}"><span>${escapeHtml(y.YearStems)}</span><span>${escapeHtml(y.YearBranches)}</span><span class="yun-year-sub">${y.Year}</span></div>`;
     }).join('');
@@ -558,7 +567,9 @@
 
   function renderRecordsList() {
     const listEl = document.getElementById('recordsListContainer');
-    const searchVal = (document.getElementById('recordSearchInput').value || '').trim().toLowerCase();
+    if (!listEl) return;
+    const searchEl = document.getElementById('recordSearchInput');
+    const searchVal = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
     const allRecords = getSavedRecords();
 
     // 置頂優先，其次依建立時間排序
@@ -697,6 +708,26 @@
     reader.readAsText(file);
   }
 
+  function isFormDirty() {
+    if (!currentInput) return true;
+    const nameInput = document.getElementById('_Name').value.trim();
+    const name = nameInput !== '' ? nameInput : '無名';
+    const genderRadio = document.querySelector('input[name="_isMale"]:checked');
+    const isMale = genderRadio && genderRadio.value === '1' ? 1 : 0;
+    const bYear = parseInt(document.getElementById('_bYear').value, 10);
+    const bMonth = parseInt(document.getElementById('_bMonth').value, 10);
+    const bDay = parseInt(document.getElementById('_bDay').value, 10);
+    const bHour = document.getElementById('_bHour').value;
+    return (
+      name !== currentInput.name ||
+      isMale !== currentInput.isMale ||
+      bYear !== currentInput.bYear ||
+      bMonth !== currentInput.bMonth ||
+      bDay !== currentInput.bDay ||
+      bHour !== currentInput.bHour
+    );
+  }
+
   function initApp() {
     populateDateSelectors();
     updateRecordsBadge();
@@ -705,7 +736,7 @@
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
-        if (tab === 'result' && !currentResult) {
+        if (tab === 'result' && (!currentResult || isFormDirty())) {
           calculateFromForm();
           return;
         }
@@ -752,14 +783,20 @@
         }
       } catch (err) {
         if (err && err.name !== 'AbortError') {
-          showToast('已為您下載命盤圖片');
+          console.error(err);
+          showToast('分享或下載圖片失敗，請長按圖片儲存');
         }
       }
     });
     document.getElementById('btnModalDownloadImg').addEventListener('click', async () => {
       if (!currentResult) return;
-      const res = await root.BaziImageExporter.downloadChartImage(currentResult);
-      showToast(`已下載：${res.fileName}`);
+      try {
+        const res = await root.BaziImageExporter.downloadChartImage(currentResult);
+        showToast(`已下載：${res.fileName}`);
+      } catch (err) {
+        console.error(err);
+        showToast('下載圖片失敗，請長按圖片儲存');
+      }
     });
 
     // 師資詳細介紹 Modal 與頂部導覽連動
@@ -780,13 +817,18 @@
         }
       });
     }
-    // 點擊 Modal 背景自動關閉
+    // 點擊 Modal 背景或按 Escape 自動關閉
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) {
           backdrop.classList.remove('open');
         }
       });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
     });
 
     // 常用紀錄頁事件 (若有啟用)
